@@ -1,0 +1,27 @@
+2026-12-19 01:38:02,760 INFO Univers : 503 membres actuels, historique jusqu'au 2026-08-18
+2026-12-19 01:40:38,347 INFO Deuxième passage individuel pour 6 titres
+2026-12-19 01:40:43,867 INFO Cours : 644/859 titres, dernière séance 2026-12-18
+2026-12-19 01:42:02,041 INFO SEC : 624 dépôts lus, 2 jeux de faits mis à jour, 0 erreurs
+2026-12-19 01:42:02,232 INFO CIK écartés (symbole repris par une autre société) : ADT, APC, BEAM, CCEP, FCPT, KG, LB, LIFE, MI, MMI, NAVI, NE, POM, S, SE, SII, STI, SUN, TE
+2026-12-19 01:42:03,149 INFO États fondamentaux : 2 sociétés à recalculer, 602 en cache
+2026-12-19 01:42:04,545 INFO États fondamentaux : 37362 lignes pour 604 sociétés (2s)
+2026-12-19 01:42:04,727 INFO Symboles réattribués écartés : ADT, ANSS, APC, BBBY, BEAM, CAM, CSRA, EMC, FB, FII, INFO, JAVA, LB, LIFE, MI, MMI, NE, NFX, PCL, POM, QRVO, S, SATS, SBNY, SE, SHLD, SPLS, STI, TE
+2026-12-19 01:42:04,734 WARNING Cours du 18/12/2026 incomplets chez Yahoo : classement arrêté au 17/12/2026
+2026-12-19 01:42:06,230 INFO Communiqués de résultats : 49964 dates pour 603 sociétés
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pandas/core/internals/blocks.py:347: RuntimeWarning: invalid value encountered in log
+  result = func(self.values, **kwargs)
+2026-12-19 01:42:09,747 INFO Classement du 2026-12-17 : v1 367 éligibles, v2 367 éligibles, v3 367 éligibles, v1p 365 éligibles sur 503
+2026-12-19 01:42:09,896 INFO Scores historiques : 1/318 (2011-03-15)
+2026-12-19 01:42:17,173 INFO Scores historiques : 51/318 (2013-08-30)
+2026-12-19 01:42:24,613 INFO Scores historiques : 101/318 (2016-03-15)
+2026-12-19 01:42:32,234 INFO Scores historiques : 151/318 (2018-08-31)
+2026-12-19 01:42:40,228 INFO Scores historiques : 201/318 (2021-03-15)
+2026-12-19 01:42:48,433 INFO Scores historiques : 251/318 (2023-08-31)
+2026-12-19 01:42:57,066 INFO Scores historiques : 301/318 (2026-03-16)
+2026-12-19 01:42:59,961 INFO Scores historiques calculés pour 318 dates (50s)
+2026-12-19 01:43:02,862 INFO Backtests v1 : 64 revues pour la référence
+2026-12-19 01:43:05,688 INFO Backtests v2 : 64 revues pour la référence
+2026-12-19 01:43:08,528 INFO Backtests v3 : 64 revues pour la référence
+2026-12-19 01:43:11,420 INFO Backtests v1p : 64 revues pour la référence
+2026-12-19 01:43:26,682 INFO Ventes exportées : 1712 lignes
+2026-12-19 01:43:26,682 INFO Terminé.

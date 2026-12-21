@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>S&amp;P-500-Screener</title>
+<meta name="description" content="Quantitative Rangliste der Aktien des S&amp;P 500 für Positionstrading über 12 bis 18 Monate, jeden Abend aktualisiert.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172230'/%3E%3Cpath d='M7 22l6-6 4 4 8-9' stroke='%234FC1BC' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Version allemande : même feuille de style et mêmes données que la page française (../), rien n'y est modifié. -->
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="de.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <div class="brand">
+      <h1 class="wordmark">S&amp;P-500-Screener</h1>
+      <p class="tagline">Positionstrading über 12 bis 18 Monate, <span data-bind="model_label">Modell</span></p>
+    </div>
+    <div class="model-switch" id="model-switch" role="radiogroup" aria-label="Modell"></div>
+    <div class="freshness" id="freshness" aria-live="polite">Daten werden geladen …</div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Farbschema wechseln">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="board-section wrap" aria-labelledby="board-title">
+    <div class="board-head">
+      <h2 id="board-title">Musterportfolio</h2>
+      <p class="board-note" id="board-note"></p>
+    </div>
+    <div class="board" id="board" role="list"></div>
+    <div class="next-review" id="next-review"></div>
+    <div class="buy-strip" id="buy-strip"></div>
+  </section>
+
+  <nav class="tabs wrap" role="tablist" aria-label="Bereiche">
+    <button role="tab" id="tab-rangliste" aria-controls="panel-rangliste" data-tab="rangliste">Rangliste</button>
+    <button role="tab" id="tab-portfolio" aria-controls="panel-portfolio" data-tab="portfolio">Portfolio</button>
+    <button role="tab" id="tab-backtest" aria-controls="panel-backtest" data-tab="backtest">Backtest</button>
+    <button role="tab" id="tab-faktoren" aria-controls="panel-faktoren" data-tab="faktoren">Faktoren</button>
+    <button role="tab" id="tab-daten" aria-controls="panel-daten" data-tab="daten">Daten</button>
+    <button role="tab" id="tab-methode" aria-controls="panel-methode" data-tab="methode">Methode</button>
+  </nav>
+
+  <!-- Classement -->
+  <section class="panel wrap" role="tabpanel" id="panel-rangliste" aria-labelledby="tab-rangliste">
+    <div class="toolbar">
+      <label class="field grow"><span class="sr-only">Suchen</span>
+        <input type="search" id="q" placeholder="Ticker oder Unternehmen suchen" autocomplete="off"></label>
+      <label class="field"><span class="sr-only">Sektor</span>
+        <select id="sector"><option value="">Alle Sektoren</option></select></label>
+      <label class="check"><input type="checkbox" id="only-eligible" checked> Nur zulässige</label>
+      <button type="button" class="btn" id="weights-toggle" aria-expanded="false" aria-controls="weights">Gewichtung</button>
+      <span class="downloads"><button type="button" class="btn ghost" id="export-xlsx">Excel</button><button type="button" class="btn ghost" id="export-csv">CSV</button></span>
+    </div>
+    <div class="weights" id="weights" hidden>
+      <div class="weights-head">
+        <p>Simulation: Die Rangliste wird in Ihrem Browser mit diesen Gewichten neu berechnet. Musterportfolio und Backtest bleiben bei den Gewichten des gewählten Modells.</p>
+        <button type="button" class="btn ghost" id="weights-reset">Auf Modellgewichte zurücksetzen</button>
+      </div>
+      <div class="weights-grid" id="weights-grid"></div>
+    </div>
+    <p class="changes" id="changes"></p>
+    <div class="table-wrap">
+      <table class="rank-table" id="rank-table">
+        <thead><tr id="rank-head"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-foot" id="rank-foot"></p>
+  </section>
+
+  <!-- Portefeuille -->
+  <section class="panel wrap" role="tabpanel" id="panel-portfolio" aria-labelledby="tab-portfolio" hidden>
+    <div class="cols">
+      <div class="col-main">
+        <h3 id="holdings-title">Gehaltene Positionen</h3>
+        <div class="table-wrap"><table class="data-table" id="holdings-table"></table></div>
+        <h3>Zu kaufen, wenn die Überprüfung heute stattfände</h3>
+        <div id="hypo"></div>
+      </div>
+      <aside class="col-side">
+        <h3>Regeln</h3>
+        <ul class="rules" id="rules"></ul>
+        <h3>Aufteilung nach Sektoren</h3>
+        <div id="sector-bars"></div>
+        <h3>Letzte Überprüfungen</h3>
+        <div id="recent-reviews"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Backtest -->
+  <section class="panel wrap" role="tabpanel" id="panel-backtest" aria-labelledby="tab-backtest" hidden>
+    <div class="notice" id="holdout-notice"></div>
+    <h3 id="criteria-title">Vor den Tests festgelegte Kriterien</h3>
+    <ul class="criteria" id="criteria"></ul>
+    <h3>Erkennt die Rangliste die Titel, die den Index schlagen?</h3>
+    <div id="success"></div>
+    <div class="chart-head">
+      <h3>Wert eines investierten Dollars</h3>
+      <div class="series-toggles" id="variant-toggles"></div>
+    </div>
+    <figure class="chart" id="equity-chart"></figure>
+    <h3 id="dd-title">Rückgang vom Höchststand</h3>
+    <figure class="chart small" id="dd-chart"></figure>
+    <h3 id="metrics-title">Ergebnisse im Entwicklungszeitraum</h3>
+    <div class="table-wrap"><table class="data-table" id="metrics-table"></table></div>
+    <h3>Nach Teilzeiträumen</h3>
+    <div class="table-wrap"><table class="data-table" id="sub-table"></table></div>
+    <h3>Jahresrenditen</h3>
+    <div class="table-wrap"><table class="data-table" id="yearly-table"></table></div>
+    <div class="prose small-print" id="bt-limits"></div>
+  </section>
+
+  <!-- Facteurs -->
+  <section class="panel wrap" role="tabpanel" id="panel-faktoren" aria-labelledby="tab-faktoren" hidden>
+    <div class="prose">
+      <p>An jedem Monatsende wird die Rangkorrelation zwischen dem Score eines Faktors und der Rendite der folgenden Monate gemessen. Ein positiver und stabiler Wert bedeutet, dass der Faktor die Titel richtig einordnet. Ein Durchschnitt über 0,05 ist bereits ein brauchbares Signal, ein Durchschnitt über 0,10 ein starkes.</p>
+    </div>
+    <h3>Mittlere Korrelation nach Horizont</h3>
+    <div class="table-wrap"><table class="data-table ic-table" id="ic-table"></table></div>
+    <h3>Verlauf über den Horizont</h3>
+    <figure class="chart" id="decay-chart"></figure>
+    <h3>Korrelation über 12 Monate, Jahr für Jahr</h3>
+    <div class="table-wrap"><table class="data-table ic-table" id="ic-year-table"></table></div>
+  </section>
+
+  <!-- Données -->
+  <section class="panel wrap" role="tabpanel" id="panel-daten" aria-labelledby="tab-daten" hidden>
+    <div class="cols">
+      <div class="col-main">
+        <h3>Aktualität und Quellen</h3>
+        <dl class="facts" id="sources"></dl>
+        <h3>Universum des Backtests und Überlebensverzerrung (Survivorship Bias)</h3>
+        <div id="survivorship"></div>
+        <h3>Zulässige Titel im Zeitverlauf</h3>
+        <figure class="chart small" id="elig-chart"></figure>
+      </div>
+      <aside class="col-side">
+        <h3>Heute</h3>
+        <div id="elig-today"></div>
+        <h3>Verfügbarkeit der Kennzahlen</h3>
+        <div id="coverage"></div>
+        <h3>Häufige Hinweise</h3>
+        <div id="flags"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Méthode -->
+  <section class="panel wrap prose method" role="tabpanel" id="panel-methode" aria-labelledby="tab-methode" hidden>
+    <h3>Was dieses Werkzeug leistet</h3>
+    <p>Es erstellt jeden Abend eine Rangliste der Aktien des S&amp;P&nbsp;500, führt ein Musterportfolio mit 20 Positionen, das viermal im Jahr überprüft wird, und misst, was dieses Modell seit 2011 gebracht hätte. Es ist eine Entscheidungshilfe, keine Anlageberatung und kein automatisches Ordersystem. Am sichersten lässt es sich heute als erstes Sieb nutzen, das 500 Titel auf rund fünfzig Kandidaten reduziert, die man anschließend selbst prüft.</p>
+
+    <h3>Vier Modelle</h3>
+    <p><strong>V1 Hybrid</strong>: Die Gewichtung wurde am Morgen des 16. Oktober 2026 festgelegt, vor jedem Test, für ein hybrides Profil mit mittlerem Risiko. Das Modell ist eingefroren.</p>
+    <p><strong>V2 Literatur</strong>: am selben Tag um 13:15 Uhr registriert, nachdem sich gezeigt hatte, dass V1 für 2011–2020 fast nichts vorhersagte. Das Modell zielt stärker auf Kursgewinne über 12 bis 18 Monate und stützt sich auf die am besten belegten Effekte: Momentum, Bruttorentabilität, Ergebnisüberraschung und Kursreaktion auf veröffentlichte Ergebnisse. Das vergangene Umsatzwachstum entfällt: Die Forschung zeigt, dass es eher niedrigere Renditen vorhersagt. Die Gewichtung stammt aus der Fachliteratur und nicht aus einer Optimierung; da das Modell aber in Kenntnis der Ergebnisse von 2011–2020 entworfen wurde, sind seine Zahlen für diesen Zeitraum keine Validierung.</p>
+    <p><strong>V3 kontrolliertes Risiko</strong>: am 17. Oktober 2026 um 8:46 Uhr registriert, ausgerichtet auf „Gewinn bei kontrolliertem Risiko“. Das Modell behält die Faktoren von V2 bei, gewichtet sie aber neu: Momentum 25&nbsp;%, Ergebnisse 20&nbsp;%, Qualität 25&nbsp;%, Bewertung 15&nbsp;%, geringe Volatilität 15&nbsp;%. Es hängt weniger vom Momentum ab als V2 und gibt wenig volatilen und vernünftig bewerteten Titeln mehr Gewicht. Es wurde in Kenntnis der Ergebnisse von V1 und V2 für 2011–2020 entworfen, als geringe Volatilität der beste Faktor war: Auch seine Zahlen für diesen Zeitraum sind keine Validierung.</p>
+    <p>Die drei Modelle werden gemeinsam und nur ein einziges Mal anhand des reservierten Testzeitraums beurteilt, danach unter realen Bedingungen. Bei drei Kandidaten steigt die Wahrscheinlichkeit, dass einer davon zufällig gut aussieht: Man muss sie gemeinsam betrachten und darf nicht im Nachhinein den besten auswählen.</p>
+    <p><strong>V1+ korrigiert</strong>: am 5. November 2026 um 16:11 Uhr registriert, nach einer Analyse möglicher Korrekturen an V1, V2 und V3, die einzeln getestet wurden (das Protokoll wurde vor der Berechnung geschrieben). Das Modell übernimmt V1 mit den drei Korrekturen, die mindestens 5 von 6 Fällen verbessert haben: Nettorückkäufe von Aktien ersetzen das vergangene Wachstum (25&nbsp;%), die Volatilität wird mit Titeln desselben Sektors statt mit dem gesamten Universum verglichen (15&nbsp;%), und das Portfolio enthält höchstens 3 Positionen pro Sektor. Eine gekaufte Position wird vor Ablauf von 6 Monaten nicht wegen ihres Rangs verkauft, außer sie fällt hinter Rang 150 zurück. Gemessen an drei Portfolios, die in versetzten Monaten überprüft werden, also ohne Zufallsvorteil durch den Kalender, brachte das Modell von Mai 2011 bis November 2026 14,8&nbsp;% pro Jahr, gegenüber 14,1&nbsp;% für den S&amp;P&nbsp;500, bei einem maximalen Rückgang von −34,0&nbsp;%. Da diese Analyse den gesamten Zeitraum kannte, sind auch diese Zahlen keine Validierung: Das Modell wird ab der Überprüfung vom 15. November 2026 parallel beobachtet. Diese Messung mit drei Portfolios stammt aus der Zeit vor der Korrektur vom 10. November 2026 zu den Abspaltungen (siehe „Die Faktoren“) und muss noch wiederholt werden.</p>
+
+    <h3>Die Faktoren</h3>
+    <div class="table-wrap"><table class="data-table" id="method-metrics"></table></div>
+    <p>Jede Kennzahl wird zu jedem Stichtag in einen Rang von 0 bis 100 umgerechnet: innerhalb des Sektors bei Fundamentaldaten, über das gesamte Universum bei Momentum, Volatilität, Ergebnisüberraschung und Kursreaktion auf Ergebnisse. Ein Faktor wird nur berechnet, wenn mindestens die Hälfte seiner Kennzahlen verfügbar ist, und der Gesamtscore verlangt mindestens vier der vom Modell verwendeten Faktoren. Fehlende Daten werden nie ersetzt.</p>
+    <p>Die Ergebnisüberraschung ist die Differenz zwischen dem Nettoergebnis des letzten Quartals und dem des Vorjahresquartals, geteilt durch die Standardabweichung der acht vorangegangenen Veränderungen (Bernard und Thomas). Die Kursreaktion auf Ergebnisse ist die Rendite des Titels vom Vortag bis zum Folgetag der Mitteilung (Formular 8-K, Punkt 2.02) abzüglich der Rendite des gleichgewichteten S&amp;P&nbsp;500; sie zählt nur, wenn die Mitteilung weniger als 100 Tage alt ist. Da es keine kostenlosen Analystenschätzungen gibt, sind diese beiden Kennzahlen Ersatzgrößen.</p>
+    <p>Die Bewertung verwendet Renditen (EBIT im Verhältnis zum Unternehmenswert, Free Cashflow im Verhältnis zur Marktkapitalisierung) statt Multiplikatoren: Ein Multiplikator auf Basis eines negativen Gewinns lässt sich nicht mehr einordnen. Der gleitende 200-Tage-Durchschnitt (200-Tage-Linie) gehört nicht zum Score; er wird als Variante getestet.</p>
+    <p>Der Faktor Aktienrückkäufe (V1+) misst die Veränderung der Aktienzahl über ein Jahr, bereinigt um Aktiensplits und verglichen mit Unternehmen desselben Sektors: Ein Unternehmen, das eigene Aktien zurückkauft, steht besser da als eines, das neue ausgibt (Pontiff und Woodgate, 2008). Eine Abspaltung (Spin-off: Das Unternehmen verteilt die Aktien einer Tochtergesellschaft an seine Aktionäre, wie FedEx mit FedEx Freight im Juni 2026) ändert die Aktienzahl nicht, Yahoo Finance erfasst sie aber als Aktiensplit: Seit dem 10. November 2026 wird ein Splitverhältnis nur angewendet, wenn die veröffentlichten Aktienzahlen um dieses Datum einen Sprung ähnlicher Größe zeigen. Zuvor galt eine Abspaltung ein Jahr lang als massiver Rückkauf (20&nbsp;% der Aktien bei FedEx). Geht ein Vorgang mit einem Sprung der Aktienzahl von mehr als 25&nbsp;% einher, den sein Verhältnis nicht erklärt (Honeywell im Juni 2026: Abspaltung und Aktienzusammenlegung im Verhältnis 2:1 am selben Tag), bleibt die Kennzahl leer. Die Aktienzahl wird kontrolliert: Passt sie nicht zum Handelsvolumen oder ändert sie sich abrupt gegenüber den beiden Vorjahren (Größenordnungsfehler in den Daten, falsch datierter Split), gelten Marktkapitalisierung und Bewertung des Unternehmens als unbekannt.</p>
+
+    <h3>Filter</h3>
+    <ul>
+      <li>Banken, Versicherer und Immobilien, ausgeschlossen in V1: Ihre Abschlüsse lassen sich mit diesen Kennzahlen nicht sinnvoll auswerten.</li>
+      <li>Letzter Quartals- oder Jahresbericht vor mehr als sechs Monaten eingereicht.</li>
+      <li>Durchschnittliches Handelsvolumen unter 20 Millionen Dollar pro Tag.</li>
+      <li>Laufendes Übernahmeangebot für das Unternehmen (Formulare DEFM14A, SC 14D9 …, vor weniger als sechs Monaten eingereicht). Dieser Filter gilt nur für die aktuelle Rangliste: Die vollständige Historie dieser Einreichungen ist nicht kostenlos verfügbar.</li>
+      <li>Qualitatives Veto, mit Begründung in <code>config/vetoes.yaml</code> vermerkt. Ein Veto ändert niemals den Score.</li>
+    </ul>
+
+    <h3>Daten nach Veröffentlichungsdatum</h3>
+    <p>Die Fundamentaldaten stammen aus den XBRL-Einreichungen bei der US-Börsenaufsicht SEC. Zu jedem Stichtag verwendet das Modell nur, was an diesem Tag veröffentlicht war, in der letzten bekannten Fassung: Veröffentlicht ein Unternehmen seine Abschlüsse neu (Verkauf eines Geschäftsbereichs, geänderter Rechnungslegungsstandard), zählt die neue Fassung erst ab ihrem Veröffentlichungsdatum, und Vorjahresvergleiche bleiben auf einheitlicher Grundlage. Ein Wert ist ab dem Handelstag nach seiner Einreichung nutzbar. Fehlende Quartale werden aus den kumulierten Werten rekonstruiert; ein unplausibles rekonstruiertes Quartal (zum Beispiel mit negativem Umsatz) wird verworfen. Die Aktienzahl ist die zum Stichtag bekannte, bereinigt um spätere Aktiensplits.</p>
+
+    <h3>Portfolio</h3>
+    <p>20 gleichgewichtete Positionen, höchstens fünf pro Sektor (drei bei V1+). Überprüft wird Mitte März, Mitte Mai, Mitte August und Mitte November, sobald die Berichte der großen Unternehmen eingereicht sind. Ein Titel wird aufgenommen, wenn er die Top 20 erreicht, und bleibt, solange er nicht aus den Top 50 fällt; bei V1+ bleibt eine weniger als 6 Monate alte Position, solange sie nicht hinter Rang 150 zurückfällt. Die Orders werden zum Schlusskurs des Handelstags nach der Überprüfung simuliert, mit 0,10&nbsp;% Kosten pro Transaktion.</p>
+
+    <h3>Testprotokoll</h3>
+    <p>Regeln, Varianten und Erfolgskriterien wurden vor der ersten Berechnung mit echten Daten in <code>config/protocol.yaml</code> festgehalten. Entwickelt wird das Modell anhand der Jahre 2011–2020; die Ergebnisse ab 2021 bleiben verborgen, bis das Modell eingefroren ist, und werden dann ein einziges Mal offengelegt. Der einzige echte Test bleibt die Zukunft: Verfolgen Sie das Modell auf dem Papier, bevor Sie Kapital einsetzen.</p>
+
+    <h3>Bekannte Grenzen</h3>
+    <ul>
+      <li>Yahoo Finance liefert in der Regel keine Kurse von Unternehmen, die nicht mehr an der Börse notiert sind. Sie fehlen im Backtest, was ihn beschönigt; der Reiter „Daten“ beziffert diese Verzerrung.</li>
+      <li>Der Sektor ehemaliger Mitglieder wird aus ihrem SIC-Code abgeleitet, einer Näherung an die GICS-Klassifikation.</li>
+      <li>Schätzungen und Revisionen von Analysten sind nicht kostenlos verfügbar: Die Ergebnisüberraschung wird gegenüber dem Vorjahresquartal gemessen.</li>
+      <li>Manche Unternehmen veröffentlichen ihre Abschlüsse mit eigenen Tags (Ford, Paccar, Phillips 66 …): Die betroffene Kennzahl bleibt leer und wird nie geschätzt. Nicht auffindbare Schulden gelten als unbekannt, nicht als null.</li>
+      <li>Wechselt bei der SEC die meldende Einheit eines Unternehmens (Exxon im Juli 2026), bleiben die früheren Abschlüsse unter der alten Kennung: Beide Historien werden über <code>config/cik_predecessors.yaml</code> zusammengeführt.</li>
+      <li>Steuern sind nicht berücksichtigt. Für europäische Anleger schmälern der Währungsumtausch und die Besteuerung von US-Dividenden die Rendite.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>Daten: SEC EDGAR, Yahoo Finance (über yfinance, inoffizielle Quelle), historische Zusammensetzung fja05680/sp500, Wikipedia. Entscheidungshilfe ohne Gewähr; dies ist keine Anlageberatung.</p>
+</footer>
+
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-inner">
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="Schließen">×</button>
+    <div id="drawer-body"></div>
+  </div>
+</dialog>
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+</body>
+</html>

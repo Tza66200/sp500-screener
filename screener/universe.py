@@ -13,9 +13,14 @@ from .config import DATA_DIR
 log = logging.getLogger(__name__)
 
 WIKI_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-FJA_BASE = "https://raw.githubusercontent.com/fja05680/sp500/master/"
-FJA_HISTORY = FJA_BASE + "S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv"
-FJA_CURRENT = FJA_BASE + "sp500.csv"
+FJA_BASE = "https://raw.githubusercontent.com/fja05680/sp500/"
+# Le 21/12/2026, ce dépôt a renommé ses fichiers et remplacé, avant 2019, les symboles tenus à jour
+# par ceux de l'époque, que Yahoo ne connaît souvent plus : le backtest en serait modifié.
+# L'historique est figé à la version précédente (07/09/2026), celle du calcul du 19/12/2026.
+FJA_VERSION = "a2430f2af0c79ddf0748e91de11bdeb1616ab5a7"
+FJA_HISTORY = FJA_BASE + FJA_VERSION + \
+    "/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv"
+FJA_CURRENT = FJA_BASE + "master/S%26P%20500%20Current%20Components.csv"
 SEC_TICKERS = "https://www.sec.gov/files/company_tickers.json"
 
 

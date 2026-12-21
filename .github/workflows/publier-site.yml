@@ -1,0 +1,41 @@
+name: Publication sans recalcul
+
+# Remet le site en ligne avec les derniers résultats publiés (branche « publication »), sans relancer
+# le calcul : utile quand seules les pages changent ou quand une source de données est indisponible.
+# Déclenchement manuel uniquement ; l'actualisation du soir (refresh.yml) n'est pas modifiée.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh             # jamais en même temps qu'une actualisation
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reprendre les derniers résultats publiés
+        run: |
+          git fetch --depth 1 origin publication
+          mkdir -p site/data
+          git archive FETCH_HEAD | tar -x -C site/data --exclude=debug --exclude=journal.log
+          test -s site/data/meta.json && test -s site/data/ranking.json && test -s site/data/classement.xlsx
+          find site -type f | sort | xargs sha256sum
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

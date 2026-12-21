@@ -1,0 +1,22 @@
+/* Ajustements propres à la page allemande (mots plus longs) ; tout le reste vient de ../app.css */
+.wordmark { white-space: nowrap; }
+.rank-table td.hide-md { white-space: nowrap; }
+.d-factors .meter .lab { width: 118px; }
+#method-metrics th { white-space: normal; }
+/* Un tableau large défile dans son cadre au lieu d'élargir toute la page sur téléphone */
+.cols > * { min-width: 0; }
+
+/* En-tête : une alerte longue passe à la ligne au lieu d'écraser le titre */
+@media (min-width: 1101px) {
+  .brand { flex: 1 0 220px; }
+  .freshness { max-width: 340px; }
+}
+@media (min-width: 601px) and (max-width: 1100px) {
+  .masthead-inner { flex-wrap: wrap; gap: 14px 24px; }
+  .brand, .freshness { flex: 1 1 36%; }
+  .model-switch { order: 1; }
+}
+@media (max-width: 600px) {
+  .facts { grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 6px 14px; }
+  .facts dd { overflow-wrap: anywhere; }
+}

@@ -32,7 +32,14 @@ def build(root: Path, n: int = 60, seed: int = 7, end: str = "2026-10-15") -> No
     adj["^IRX"] = 2.0
     adj.loc[adj.index < "2015-01-02", "T50":"T54"] = np.nan    # entrées plus tardives
     adj.loc[adj.index > "2019-06-28", "T45":"T49"] = np.nan    # cotations arrêtées
-    vol = pd.DataFrame(1e6, index=cal, columns=adj.columns).where(adj.notna())
+    # Jours sans Bourse où seul l'indice a une ligne, comme celui que Yahoo a renvoyé pour le
+    # 26/11/2026 : ici trois samedis. Avec les deux autres, celui du 19/09/2026 se trouve 21
+    # lignes avant la fin, là où le momentum lit son cours de référence.
+    for d in pd.to_datetime(["2026-09-19", "2026-10-03", "2026-10-10"]):
+        adj.loc[d] = np.nan
+        adj.loc[d, "^SP500TR"] = adj.loc[d - pd.Timedelta(days=1), "^SP500TR"]
+    adj = adj.sort_index()
+    vol = pd.DataFrame(1e6, index=adj.index, columns=adj.columns).where(adj.notna())
     adj.to_parquet(root / "prices" / "adj_close.parquet")
     adj.to_parquet(root / "prices" / "close.parquet")
     vol.to_parquet(root / "prices" / "volume.parquet")

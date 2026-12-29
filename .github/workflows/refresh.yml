@@ -2,9 +2,14 @@ name: Actualisation
 
 # Chaque soir de semaine après la clôture américaine (22 h 40 UTC, soit 0 h 40 à Vienne
 # en été), puis déploiement du site. Fonctionne même navigateur et ordinateur éteints.
+# GitHub lance souvent ces tâches avec plusieurs heures de retard, parfois pendant la coupure
+# nocturne de Yahoo : les deux créneaux du matin rattrapent une soirée manquée, incomplète ou en
+# échec, et ne font rien si la dernière séance est déjà classée.
 on:
   schedule:
     - cron: "40 22 * * 1-5"
+    - cron: "20 5 * * 2-6"
+    - cron: "35 10 * * 2-6"
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,7 +25,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verifier:
+    name: Dernière séance déjà classée ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      a_jour: ${{ steps.seance.outputs.a_jour }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}     # l'état actuel de la branche, pas celui du déclenchement
+      - id: seance
+        run: python3 -m screener.seances | tee -a "$GITHUB_OUTPUT"
+
   refresh:
+    needs: verifier
+    # Une modification du dépôt ou un lancement manuel recalcule toujours
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.verifier.outputs.a_jour != 'oui') }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     environment:
@@ -28,6 +51,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-python@v5
         with:

@@ -115,8 +115,10 @@ def update_prices(tickers: list[str], start: str, chunk: int, pause: float) -> d
             new_tab = tables.get(name, pd.DataFrame())
             keep = [t for t in failed if t in old[name].columns]
             if keep:
-                new_tab = pd.concat([new_tab, old[name][keep]], axis=1) if not new_tab.empty \
-                    else old[name][keep]
+                # Sans les lignes vides : un jour sans Bourse renvoyé une fois par Yahoo
+                # resterait sinon dans les cours (26/11/2026)
+                kept = old[name][keep].dropna(how="all")
+                new_tab = pd.concat([new_tab, kept], axis=1) if not new_tab.empty else kept
                 tables[name] = new_tab
         stale = [t for t in failed if t in old["close"].columns]
         if stale:

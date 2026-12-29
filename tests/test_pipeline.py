@@ -141,6 +141,16 @@ def test_incomplete_last_session_is_dropped():
     assert dropped == [] and len(prices["close"]) == 7
 
 
+def test_closed_days_do_not_empty_the_ranking(run_dir):
+    """Panne du 29/12/2026 : une ligne sans cours 21 lignes avant la fin privait tous les titres
+    de momentum ; 0 titre classé et toutes les lignes à vendre, sans alerte."""
+    m = load(run_dir, "meta.json")
+    assert m["as_of"] == "2026-10-15" and m["warnings"] == []
+    assert all(n >= 30 for n in m["counts"]["eligible"].values()), m["counts"]
+    p = load(run_dir, "portfolio.json")["models"]["v3"]["holdings"]
+    assert any(h["action"] == "garder" for h in p)
+
+
 def test_spin_off_is_not_a_buyback(run_dir):
     """T10 : scission fictive enregistrée comme un fractionnement de 1,25 en mars 2026. Ses
     rachats nets restent ceux de ses nombres d'actions publiés (-2 % par an), pas -21,6 %."""

@@ -24,6 +24,7 @@ from . import ic as IC
 from . import prices as P
 from . import report as R
 from . import scoring as S
+from . import seances as SE
 from . import sec as SEC
 from . import universe as U
 from .portfolio import next_review, review_dates, review_decision
@@ -243,6 +244,37 @@ def drop_reused_tickers(info: pd.DataFrame, prices: dict, history: pd.DataFrame)
     return dropped
 
 
+def _drop_days(prices: dict, days: list[pd.Timestamp]) -> None:
+    for name in ("adj_close", "close", "volume"):
+        prices[name] = prices[name].drop(index=[d for d in days if d in prices[name].index])
+
+
+def drop_open_session(prices: dict, now: datetime | None = None) -> list[pd.Timestamp]:
+    """Retire la séance en cours : tant que la Bourse n'a pas fermé, Yahoo donne le dernier
+    cours échangé, pas une clôture. GitHub lance parfois l'actualisation du soir avec plus de
+    dix heures de retard : les 2 et 15/12/2026, elle est tombée en pleine séance suivante."""
+    now = now or datetime.now(timezone.utc)
+    days = [d for d in prices["close"].index[-5:] if not SE.is_over(d.date(), now)]
+    _drop_days(prices, days)
+    return days
+
+
+def drop_closed_days(prices: dict, benchmarks: list[str]) -> list[pd.Timestamp]:
+    """Retire les jours sans Bourse restés au milieu des tables : moins de la moitié des titres
+    cotés autour de cette date y ont un cours. La dernière ligne relève de
+    drop_incomplete_sessions.
+
+    Yahoo a renvoyé une ligne vide pour le 26/11/2026 (Thanksgiving), restée dans les tables.
+    Le 28/12/2026, elle se trouvait exactement 21 séances en arrière, là où le momentum lit son
+    cours de référence : aucun titre n'avait plus de momentum, 0 titre classé, et toutes les
+    lignes des quatre portefeuilles étaient données à vendre."""
+    counts = prices["close"].drop(columns=benchmarks, errors="ignore").notna().sum(axis=1)
+    usual = counts.rolling(11, center=True, min_periods=1).median()
+    days = [d for d in counts.index[counts < 0.5 * usual] if d != counts.index[-1]]
+    _drop_days(prices, days)
+    return days
+
+
 SESSION_MIN_SHARE = 0.98     # part des membres cotés d'habitude qui doivent l'être à la séance
 
 
@@ -271,6 +303,21 @@ def drop_incomplete_sessions(prices: dict, members: list[str],
             tab = prices[name]
             prices[name] = tab.iloc[:-1] if tab.index[-1] == last else tab[tab.index < last]
     return dropped
+
+
+def check_ranking(live: pd.DataFrame, settings: dict) -> None:
+    """Refuse un classement manifestement faux : trop peu de titres classés parmi les membres
+    des secteurs suivis. Le calcul échoue alors sans rien publier : le site garde ses derniers
+    résultats et GitHub signale l'échec, au lieu d'afficher « tout à vendre »."""
+    pool = live[~live["sector"].isin(settings["universe"]["excluded_sectors"])]
+    n = int(pool[f"eligible_{settings['default_model']}"].sum())
+    share = settings["data"].get("min_ranked_share", 0.0)
+    if n < share * len(pool):
+        top = pd.Series([r for x in pool[f"reasons_{settings['default_model']}"] for r in x])
+        why = ", ".join(f"{k} ({v})" for k, v in top.value_counts().head(3).items())
+        raise RuntimeError(
+            f"Classement anormal, publication refusée : {n} titres classés sur {len(pool)} "
+            f"(minimum {share:.0%}). Motifs d'exclusion les plus fréquents : {why}")
 
 
 # ----------------------------------------------------------------------------
@@ -365,7 +412,17 @@ def run(offline: bool = False) -> None:
     dropped = drop_reused_tickers(info, prices, history)
     if dropped:
         log.info("Symboles réattribués écartés : %s", ", ".join(dropped))
-    incomplete = drop_incomplete_sessions(prices, current["ticker"].tolist())
+    bt = settings["backtest"]
+    unfinished = drop_open_session(prices)
+    if unfinished:
+        log.info("Séance en cours ignorée : %s", ", ".join(str(d.date()) for d in unfinished))
+    closed = drop_closed_days(prices, [*bt["benchmarks"].values(), bt["risk_free"]])
+    if closed:
+        log.info("Jours sans Bourse retirés des cours : %s",
+                 ", ".join(str(d.date()) for d in closed))
+    # Un jour férié n'est pas une séance incomplète : il est retiré sans alerte
+    incomplete = [d for d in drop_incomplete_sessions(prices, current["ticker"].tolist())
+                  if SE.is_session(d.date())]
     if incomplete:
         note = "Cours du {} incomplets chez Yahoo : classement arrêté au {}".format(
             ", ".join(d.strftime("%d/%m/%Y") for d in sorted(incomplete)),
@@ -414,6 +471,7 @@ def run(offline: bool = False) -> None:
     log.info("Classement du %s : %s sur %d", today.date(),
              ", ".join(f"{m} {int(live[f'eligible_{m}'].sum())} éligibles" for m in settings["models"]),
              len(live))
+    check_ranking(live, settings)
 
     # Scores historiques
     bt_start = pd.Timestamp(settings["backtest"]["start"])

@@ -103,6 +103,10 @@ data:
   price_chunk: 40
   price_pause_seconds: 2.0
   sec_requests_per_second: 8
+  # Un classement où moins de 70 % des titres des secteurs suivis sont classés n'est pas publié
+  # (92 % en temps normal). Les 10/11, 11/11 et 29/12/2026, des cours manquants avaient donné
+  # 0, 193 puis 0 titre classé, et des lignes « à vendre » à tort.
+  min_ranked_share: 0.7
   # Formulaires signalant une offre de rachat en cours (société cible)
   merger_forms: ["DEFM14A", "PREM14A", "DEFM14C", "PREM14C", "SC 14D9", "SC TO-T", "SC 13E3"]
   merger_lookback_days: 180

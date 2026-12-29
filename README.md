@@ -24,7 +24,7 @@ Outil d'aide à la décision : ce n'est ni un conseil en investissement, ni un s
 ## Fonctionnement
 
 ```
-GitHub Actions (chaque soir de semaine, 22 h 40 UTC)
+GitHub Actions (chaque soir de semaine, 22 h 40 UTC ; rattrapage le matin si besoin)
   ├─ composition de l'indice   Wikipedia + historique fja05680/sp500
   ├─ cours                     Yahoo Finance via yfinance
   ├─ comptes                   SEC EDGAR (companyfacts, submissions)
@@ -95,6 +95,7 @@ python -m pytest -q
 | `screener/backtest.py` | simulation et mesures de performance |
 | `screener/ic.py` | analyse facteur par facteur |
 | `screener/audit.py` | couverture des données et biais de survivance |
+| `screener/seances.py` | calendrier de la Bourse de New York, dernière séance terminée |
 | `screener/report.py` | fichiers JSON du site, exports CSV et Excel |
 | `site/` | application web (HTML, CSS, JavaScript sans dépendance) |
 
@@ -107,7 +108,12 @@ python -m pytest -q
   cours de la séance du jour (constaté les 9 et 10 novembre 2026 ; la durée de la coupure
   n'est pas connue). Si la dernière séance arrive sans le cours de plus de 2 % des membres
   actuels, elle est ignorée : le classement s'arrête à la dernière séance complète et le
-  site l'indique.
+  site l'indique. La séance en cours et les jours sans Bourse sont retirés des cours.
+- Un classement où moins de 70 % des titres des secteurs suivis sont classés n'est pas publié :
+  le calcul échoue, GitHub le signale par e-mail et le site garde ses derniers résultats.
+- GitHub lance souvent l'actualisation du soir avec trois à six heures de retard. Deux
+  créneaux de rattrapage (5 h 20 et 10 h 35 UTC) relancent le calcul si la dernière séance
+  n'est pas encore classée.
 - Pas d'estimations d'analystes : la croissance repose sur les chiffres publiés.
 - Financières et immobilier exclus en V1.
 - Le filtre « offre de rachat » n'est appliqué qu'au classement du jour.

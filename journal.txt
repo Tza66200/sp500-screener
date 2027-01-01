@@ -1,0 +1,34 @@
+2027-01-01 09:20:11,820 INFO États fondamentaux : 0 sociétés à recalculer, 604 en cache
+2027-01-01 09:20:11,911 INFO États fondamentaux : 37362 lignes pour 604 sociétés (1s)
+2027-01-01 09:20:26,496 INFO Comptes SEC : 100/637
+2027-01-01 09:20:39,045 INFO Comptes SEC : 200/637
+2027-01-01 09:20:51,569 INFO Comptes SEC : 300/637
+2027-01-01 09:21:04,154 INFO Comptes SEC : 400/637
+2027-01-01 09:21:16,522 INFO Comptes SEC : 500/637
+2027-01-01 09:21:28,901 INFO Comptes SEC : 600/637
+2027-01-01 09:21:33,564 INFO Comptes SEC : 637 reçus sur 637 en 80s, 0 introuvables, 0 erreurs
+2027-01-01 09:26:28,538 INFO États recalculés : 38596 lignes pour 615 sociétés en 295s, 0 erreurs
+2027-01-01 09:26:28,683 INFO États : 37362 états communs, 0 différents, 0 du site seul, 0 ajoutés
+2027-01-01 09:26:30,973 INFO Contrôle des facteurs : écart max 0.0e+00, cases différentes : 0
+2027-01-01 09:26:48,176 INFO V1+ : écart relatif max 0.0e+00 avec backtest.run, 280 ventes contre 280, rendement annualisé 16,85 % depuis le 2011-03-15
+2027-01-01 09:27:03,863 INFO v1p : simulée en 16s
+2027-01-01 09:27:27,701 INFO c_renommees : simulée en 24s
+2027-01-01 09:27:50,678 INFO c_comptes : simulée en 23s
+2027-01-01 09:28:01,397 INFO c_dettes : simulée en 11s
+2027-01-01 09:28:12,178 INFO c_assureurs : simulée en 11s
+2027-01-01 09:28:13,436 INFO c_neutre : simulée en 1s
+2027-01-01 09:28:37,265 INFO base : simulée en 24s
+2027-01-01 09:28:48,269 INFO p1_retour : simulée en 11s
+2027-01-01 09:28:58,150 INFO p2_cash : simulée en 10s
+2027-01-01 09:29:10,343 INFO p3_financieres : simulée en 12s
+2027-01-01 09:29:21,151 INFO p4_industrie : simulée en 11s
+2027-01-01 09:29:22,360 INFO p5_momentum : simulée en 1s
+2027-01-01 09:29:23,088 INFO p6_filtre : simulée en 1s
+2027-01-01 09:29:23,739 INFO p7_rang100 : simulée en 1s
+2027-01-01 09:29:24,353 INFO p7_rang150 : simulée en 1s
+2027-01-01 09:29:25,527 INFO p8_taille : simulée en 1s
+2027-01-01 09:29:27,022 INFO v5 : simulée en 1s
+2027-01-01 09:29:41,264 INFO tout : simulée en 14s
+2027-01-01 09:29:41,987 INFO sel_2011 : simulée en 1s
+2027-01-01 09:29:42,721 INFO sel_2019 : simulée en 1s
+2027-01-01 09:31:33,248 INFO Terminé en 682s

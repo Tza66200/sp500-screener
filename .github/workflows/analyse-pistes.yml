@@ -1,0 +1,58 @@
+name: Analyse ponctuelle des pistes
+
+# Branche temporaire : corrections de données et huit pistes pour V1+, comparées à V1+ sur
+# 2011-2026. Lecture seule du cache de données ; résultats poussés dans une branche à part.
+# Ne touche ni à main, ni au site, ni au cache.
+# Première étape : inventaire des données, sans calcul de performance.
+on:
+  push:
+    branches: [analyse-ponctuelle-pistes]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: analyse-ponctuelle-pistes
+  cancel-in-progress: true
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restaurer le cache des données (lecture seule)
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: Inventaire
+        env:
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+        run: |
+          set -o pipefail
+          mkdir -p resultats
+          python inventaire.py 2>&1 | tee resultats/journal.txt
+
+      - name: Publier les résultats
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p resultats && cd resultats
+          git init -q -b analyse-pistes-inventaire
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Inventaire des données avant l'analyse des pistes"
+          git push -fq "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" analyse-pistes-inventaire

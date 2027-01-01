@@ -1,0 +1,27 @@
+2027-01-01 09:56:40,058 INFO États fondamentaux : 0 sociétés à recalculer, 604 en cache
+2027-01-01 09:56:40,237 INFO États fondamentaux : 37362 lignes pour 604 sociétés (2s)
+2027-01-01 09:56:55,668 INFO Comptes SEC : 100/637
+2027-01-01 09:57:08,171 INFO Comptes SEC : 200/637
+2027-01-01 09:57:20,647 INFO Comptes SEC : 300/637
+2027-01-01 09:57:33,245 INFO Comptes SEC : 400/637
+2027-01-01 09:57:45,592 INFO Comptes SEC : 500/637
+2027-01-01 09:57:58,075 INFO Comptes SEC : 600/637
+2027-01-01 09:58:02,714 INFO Comptes SEC : 637 reçus sur 637 en 80s, 0 introuvables, 0 erreurs
+2027-01-01 10:09:24,680 INFO États recalculés : 38596 lignes pour 615 sociétés en 682s, 0 erreurs
+2027-01-01 10:10:21,953 INFO v1p simulée (823s)
+2027-01-01 10:10:48,350 INFO dettes_strict simulée (850s)
+2027-01-01 10:11:45,497 INFO base simulée (907s)
+2027-01-01 10:12:11,103 INFO base_strict simulée (933s)
+2027-01-01 10:12:38,494 INFO p1_retour simulée (960s)
+2027-01-01 10:13:04,647 INFO p2_cash simulée (986s)
+2027-01-01 10:13:34,326 INFO p3_financieres simulée (1016s)
+2027-01-01 10:14:02,704 INFO p4_industrie simulée (1044s)
+2027-01-01 10:14:05,857 INFO p5_momentum simulée (1047s)
+2027-01-01 10:14:09,081 INFO p6_filtre simulée (1051s)
+2027-01-01 10:14:12,609 INFO p7_rang100 simulée (1054s)
+2027-01-01 10:14:15,609 INFO p7_rang150 simulée (1057s)
+2027-01-01 10:14:19,928 INFO p8_taille simulée (1061s)
+2027-01-01 10:14:55,597 INFO tout simulée (1097s)
+2027-01-01 10:17:24,988 INFO Dettes suspectes : 57 titres, 801 mois-titres
+2027-01-01 10:22:35,404 INFO Hasard : 300 essais en 1557s
+2027-01-01 10:22:35,443 INFO Terminé en 1557s

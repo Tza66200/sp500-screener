@@ -176,11 +176,16 @@ def main() -> None:
     for x, c in sorted(compte.items(), key=lambda q: -q[1]["mois"]):
         cik = int(D["info"]["complet"].at[x, "cik"])
         ligne = {"titre": x, "cik": cik, **c}
-        if len(det) < 45:
-            comp = FD.Company(A.morceaux(cik, preds, set(), False)[0][0], {**concepts, **A.EXTRA_CONCEPTS})
+        faits = A.morceaux(cik, preds, set(), False)[0][0] if len(det) < 45 else None
+        if faits is not None:
+            comp = FD.Company(faits, {**concepts, **A.EXTRA_CONCEPTS})
             j = np.datetime64(pd.Timestamp(c["dernier"]).date(), "D")
             s_ = comp.state(j)
-            b = np.datetime64(pd.Timestamp(s_["bs_end"]).date(), "D")
+            fin_bilan = s_.get("bs_end")
+            if fin_bilan is None or pd.isna(fin_bilan):      # comptes d'une ancienne entité
+                det.append(ligne)
+                continue
+            b = np.datetime64(pd.Timestamp(fin_bilan).date(), "D")
             for q in ("debt_total_lt", "debt_noncurrent", "debt_current", "short_term_borrowings"):
                 v, tag = comp.instant_at(q, b, j)
                 ligne[q] = v
